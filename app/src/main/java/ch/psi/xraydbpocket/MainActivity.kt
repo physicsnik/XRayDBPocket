@@ -3,6 +3,8 @@ package com.xx.xraydbpocket
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -10,6 +12,7 @@ import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,9 +36,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.filled.BrightnessAuto
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.Email
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Layers
@@ -43,7 +48,9 @@ import androidx.compose.material.icons.filled.Science
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
+import androidx.compose.material.icons.filled.ThumbUp
 import androidx.compose.material.icons.filled.WbSunny
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -255,13 +262,33 @@ fun GlobalSearchResultsOverlay(
     }
 }
 
+enum class ThemeMode { SYSTEM, DARK, LIGHT }
+
+fun getSavedThemeMode(context: Context): ThemeMode {
+    val prefs = context.getSharedPreferences("xray_prefs", Context.MODE_PRIVATE)
+    val name = prefs.getString("theme_mode", ThemeMode.SYSTEM.name) ?: ThemeMode.SYSTEM.name
+    return try { ThemeMode.valueOf(name) } catch (e: Exception) { ThemeMode.SYSTEM }
+}
+
+fun saveThemeMode(context: Context, mode: ThemeMode) {
+    val prefs = context.getSharedPreferences("xray_prefs", Context.MODE_PRIVATE)
+    prefs.edit().putString("theme_mode", mode.name).apply()
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun App(vm: Vm) {
     val context = LocalContext.current
     var page by remember { mutableStateOf(Page.TABLE) }
     var selected by remember { mutableStateOf<Element?>(null) }
-    var isDarkMode by remember { mutableStateOf(true) }
+    
+    var themeMode by remember { mutableStateOf(getSavedThemeMode(context)) }
+    val isSystemDark = isSystemInDarkTheme()
+    val isDarkMode = when (themeMode) {
+        ThemeMode.SYSTEM -> isSystemDark
+        ThemeMode.DARK -> true
+        ThemeMode.LIGHT -> false
+    }
 
     var favoritesSet by remember { mutableStateOf(getFavorites(context)) }
     var showOnlyFavorites by remember { mutableStateOf(false) }
@@ -333,11 +360,29 @@ fun App(vm: Vm) {
                                     )
                                 }
                             }
-                            IconButton(onClick = { isDarkMode = !isDarkMode }) {
+                            IconButton(onClick = {
+                                themeMode = when (themeMode) {
+                                    ThemeMode.SYSTEM -> ThemeMode.DARK
+                                    ThemeMode.DARK -> ThemeMode.LIGHT
+                                    ThemeMode.LIGHT -> ThemeMode.SYSTEM
+                                }
+                                saveThemeMode(context, themeMode)
+                                val toastMsg = when (themeMode) {
+                                    ThemeMode.SYSTEM -> "Theme: System Default"
+                                    ThemeMode.DARK -> "Theme: Dark Hutch Mode"
+                                    ThemeMode.LIGHT -> "Theme: Light Mode"
+                                }
+                                Toast.makeText(context, toastMsg, Toast.LENGTH_SHORT).show()
+                            }) {
+                                val (icon, tint) = when (themeMode) {
+                                    ThemeMode.SYSTEM -> Pair(Icons.Default.BrightnessAuto, MaterialTheme.colorScheme.onSurface)
+                                    ThemeMode.DARK -> Pair(Icons.Default.DarkMode, Color(0xFFFFD700))
+                                    ThemeMode.LIGHT -> Pair(Icons.Default.WbSunny, Color(0xFFFF8C00))
+                                }
                                 Icon(
-                                    imageVector = if (isDarkMode) Icons.Default.WbSunny else Icons.Default.DarkMode,
-                                    contentDescription = "Toggle Hutch Dark Mode",
-                                    tint = if (isDarkMode) Color(0xFFFFD700) else MaterialTheme.colorScheme.onSurface
+                                    imageVector = icon,
+                                    contentDescription = "Toggle Theme Mode",
+                                    tint = tint
                                 )
                             }
                         }
@@ -948,7 +993,44 @@ fun LinkCard(title: String, url: String, description: String) {
 }
 
 @Composable
+fun ActionCard(title: String, description: String, icon: ImageVector, onClick: () -> Unit) {
+    Card(
+        Modifier
+            .fillMaxWidth()
+            .clickable { onClick() },
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+    ) {
+        Row(
+            Modifier.padding(12.dp).fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(
+                    title,
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Spacer(Modifier.height(2.dp))
+                Text(description, style = MaterialTheme.typography.bodyMedium)
+            }
+            Spacer(Modifier.width(8.dp))
+            Icon(
+                icon,
+                contentDescription = null,
+                modifier = Modifier.size(24.dp),
+                tint = MaterialTheme.colorScheme.primary
+            )
+        }
+    }
+}
+
+@Composable
 fun About() {
+    val context = LocalContext.current
+    val uriHandler = LocalUriHandler.current
+
     Column(
         Modifier
             .verticalScroll(rememberScrollState())
@@ -1018,6 +1100,39 @@ fun About() {
             title = "Hephaestus / Demeter XAFS Database",
             url = "https://bruceravel.github.io/demeter/",
             description = "X-ray absorption edge calculator, fluorescence line standards, and EXAFS/XANES reference tool."
+        )
+
+        Text("User Community & Feedback", style = MaterialTheme.typography.titleLarge, color = MaterialTheme.colorScheme.primary)
+
+        ActionCard(
+            title = "Rate XRayDB Pocket on Google Play",
+            description = "Enjoying XRayDB Pocket? Please take a moment to rate or review on Google Play to support scientific reference tools!",
+            icon = Icons.Default.ThumbUp,
+            onClick = {
+                try {
+                    val intent = Intent(Intent.ACTION_VIEW, Uri.parse("market://details?id=com.xx.xraydbpocket"))
+                    context.startActivity(intent)
+                } catch (e: Exception) {
+                    uriHandler.openUri("https://play.google.com/store/apps/details?id=com.xx.xraydbpocket")
+                }
+            }
+        )
+
+        ActionCard(
+            title = "Send Feedback & Feature Requests",
+            description = "Suggest new X-ray datasets, report bugs, or share beamline ideas directly with the developer.",
+            icon = Icons.Default.Email,
+            onClick = {
+                try {
+                    val intent = Intent(Intent.ACTION_SENDTO).apply {
+                        data = Uri.parse("mailto:physicsnik@gmail.com")
+                        putExtra(Intent.EXTRA_SUBJECT, "XRayDB Pocket Feedback (v1.5.0)")
+                    }
+                    context.startActivity(intent)
+                } catch (e: Exception) {
+                    Toast.makeText(context, "Contact: physicsnik@gmail.com", Toast.LENGTH_LONG).show()
+                }
+            }
         )
     }
 }
