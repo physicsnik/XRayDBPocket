@@ -1,6 +1,6 @@
 # XRayDB Pocket
 
-[![Version](https://img.shields.io/badge/version-1.5.0%20(6)-blue.svg)](app/build.gradle.kts)
+[![Version](https://img.shields.io/badge/version-2.0.0%20(7)-blue.svg)](app/build.gradle.kts)
 [![API](https://img.shields.io/badge/API-26%2B-brightgreen.svg)](app/build.gradle.kts)
 [![License](https://img.shields.io/badge/license-MIT-orange.svg)](LICENSE)
 
@@ -51,6 +51,7 @@ An offline-first Kotlin + Jetpack Compose Android reference application designed
 
 - **Modern Android Architecture & UX**:
   - Material 3 design, full edge-to-edge layout, system back-gesture integration (`BackHandler`) compatible with Samsung One UI & Android 14+.
+  - 3-way System Theme selector (System Default / Dark Hutch / Light).
   - Custom Bohr/Moseley atomic transition vector adaptive app icon.
 
 ---
@@ -61,6 +62,7 @@ An offline-first Kotlin + Jetpack Compose Android reference application designed
 - **UI Toolkit**: Jetpack Compose (Material 3)
 - **Architecture**: MVVM with Kotlin Coroutines & StateFlow
 - **Database**: Room Persistence Library 2.6.1 with pre-packaged SQLite asset (`xray.db`)
+- **Monetization**: Production Google AdMob Integration (`ca-app-pub-7020134040012013~5532572749`)
 - **Build System**: AGP (Android Gradle Plugin) targeting Android 16 (API Level 36, minSdk 26)
 - **Code Shrinking**: ProGuard / R8 optimized release build configuration
 

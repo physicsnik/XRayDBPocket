@@ -135,7 +135,7 @@ fun AdBannerBar() {
                 val displayMetrics = context.resources.displayMetrics
                 val adWidth = (displayMetrics.widthPixels / displayMetrics.density).toInt()
                 setAdSize(AdSize(adWidth, 50))
-                adUnitId = "ca-app-pub-3940256099942544/6300978111"
+                adUnitId = "ca-app-pub-7020134040012013/7336609003"
                 loadAd(AdRequest.Builder().build())
             }
         }
@@ -1039,7 +1039,7 @@ fun About() {
     ) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Text("XRayDB Pocket", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-            Text("v1.5.0 (Build 6)", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
+            Text("v2.0.0 (Build 7)", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold)
         }
         Text(
             "An offline pocket reference for X-ray binding energies, characteristic emission lines, Auger transitions, and gas-phase XPS spectra across all 118 elements.",
@@ -1126,7 +1126,7 @@ fun About() {
                 try {
                     val intent = Intent(Intent.ACTION_SENDTO).apply {
                         data = Uri.parse("mailto:physicsnik@gmail.com")
-                        putExtra(Intent.EXTRA_SUBJECT, "XRayDB Pocket Feedback (v1.5.0)")
+                        putExtra(Intent.EXTRA_SUBJECT, "XRayDB Pocket Feedback (v2.0.0)")
                     }
                     context.startActivity(intent)
                 } catch (e: Exception) {
