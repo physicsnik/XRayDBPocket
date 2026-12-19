@@ -1,6 +1,6 @@
 # XRayDB Pocket
 
-[![Version](https://img.shields.io/badge/version-2.0.0%20(7)-blue.svg)](app/build.gradle.kts)
+[![Version](https://img.shields.io/badge/version-2.1.0%20(9)-blue.svg)](app/build.gradle.kts)
 [![API](https://img.shields.io/badge/API-26%2B-brightgreen.svg)](app/build.gradle.kts)
 [![License](https://img.shields.io/badge/license-MIT-orange.svg)](LICENSE)
 
@@ -24,11 +24,11 @@ An offline-first Kotlin + Jetpack Compose Android reference application designed
   - **Natural Core-Hole Lifetime Widths**: $K$ and $L_3$ level Lorentzian FWHM broadenings ($\Gamma_K, \Gamma_{L3}$ in $\text{eV}$) for EXAFS/XANES fitting and XPS curve resolution.
   - **Siegbahn Relative Intensity Ratios**: Relativistic spin-orbit couplings ($K\alpha_2 / K\alpha_1 \approx 0.50$) and element-dependent $K\beta / K\alpha$ branching ratios.
 
-- **Authoritative X-Ray Database (794+ Records)**:
-  - **280** Solid-state core-level binding energies & XPS lines across 80 elements.
+- **Authoritative X-Ray Database (4,300 Records)**:
+  - **1,430** Solid-state and atomic core-level binding energies & XPS lines across 98 elements (Z = 1–98, LBL Table 1-1 & XrayDB / Elam et al.).
   - **366** Characteristic X-ray emission lines with Greek letter notation ($K\alpha_1, K\alpha_2, L\alpha, L\beta, L\gamma, M\alpha$) and precise energies.
   - **26** Auger electron emission transitions ($KLL, LMM, MNN$).
-  - **81** Gas-phase and vapor XPS binding energies for molecular gases and volatile solvents (Tartu / NIST).
+  - **2,437** Gas-phase and vapor XPS binding energies across 54 elements (University of Tartu `xps.ut.ee` & gaseous standards).
   - **41** X-ray absorption edge threshold energies ($K, L_1, L_2, L_3$ edges) for XAS / EXAFS / XANES spectroscopy.
 
 - **Monochromator Crystal Bragg Angle Calculator**:

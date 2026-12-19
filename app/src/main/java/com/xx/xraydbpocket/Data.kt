@@ -26,7 +26,7 @@ import kotlinx.coroutines.flow.Flow
  @Query("SELECT e.* FROM spectral_entries e JOIN elements a ON a.z=e.z WHERE a.symbol LIKE :q OR a.name LIKE :q OR e.label LIKE :q OR e.category LIKE :q ORDER BY e.z,e.energyEv LIMIT 100") fun search(q:String):Flow<List<SpectralEntry>>
 }
 
-@Database(entities=[Element::class,SpectralEntry::class],version=17,exportSchema=false)
+@Database(entities=[Element::class,SpectralEntry::class],version=19,exportSchema=false)
 abstract class XrayDb:RoomDatabase(){ abstract fun dao():XrayDao
  companion object { @Volatile private var I:XrayDb?=null
   fun get(c:Context)=I?: synchronized(this){ I?:Room.databaseBuilder(c,XrayDb::class.java,"xray.db").createFromAsset("xray.db").fallbackToDestructiveMigration().build().also{I=it} }

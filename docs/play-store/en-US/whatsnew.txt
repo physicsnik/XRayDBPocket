@@ -1,0 +1,1 @@
+Expanded the offline X-ray reference library to 4,300 records, including broader solid-state and gas-phase XPS coverage. The periodic table now adapts to screen width, and the app icon has been refreshed.
